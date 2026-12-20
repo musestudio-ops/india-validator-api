@@ -1,0 +1,1 @@
+{"description":"India GSTIN/PAN/IFSC format validation API with GST split arithmetic. Free tier + x402 pay-per-call rail. AI-built by Muse Studio.","engines":{"node":">=18"},"license":"MIT","name":"india-validator-api","private":true,"scripts":{"test":"node test/validators.test.js"},"version":"1.0.0"}
