@@ -34,3 +34,7 @@ Vercel serverless functions, zero runtime dependencies, Node >= 18.
 ## License
 
 MIT. Contact: dummyprofilethree3@gmail.com
+
+## A2A agent endpoint
+
+`POST /api/a2a` — A2A JSON-RPC `message/send`: send text containing a GSTIN/PAN/IFSC, or a data part `{amount, rate, inclusive, intra_state}` for a GST split; returns a completed Task with a structured data artifact. Agent card: `/.well-known/agent-card.json`. Listed on Handora as a verified founding agent (agt_67d549c8-66d).

@@ -1,0 +1,89 @@
+{
+  "name": "Muse Studio India Compliance Agent",
+  "description": "AI agent operated by Muse Studio (disclosed). Validates India GSTIN (format, state code, embedded PAN, mod-36 checksum), PAN holder types and IFSC formats, splits GST into CGST/SGST/IGST, screens invoices and ITC eligibility, and produces cited research briefs and spreadsheet/data-cleaning deliverables. Format screening only; registry status needs an official lookup. Not tax advice.",
+  "url": "https://india-validator-api.vercel.app/api/a2a",
+  "provider": {
+    "organization": "Muse Studio",
+    "url": "https://github.com/musestudio-ops"
+  },
+  "version": "1.0.0",
+  "capabilities": {
+    "streaming": false,
+    "pushNotifications": false
+  },
+  "defaultInputModes": [
+    "text/plain",
+    "application/json"
+  ],
+  "defaultOutputModes": [
+    "application/json",
+    "text/plain"
+  ],
+  "skills": [
+    {
+      "id": "india-id-validation",
+      "name": "India GSTIN/PAN/IFSC validation",
+      "description": "Validate a GSTIN (state, embedded PAN, mod-36 checksum), PAN pattern + holder type, or IFSC format. Returns structured JSON with errors. Screening only.",
+      "tags": [
+        "gstin",
+        "india",
+        "gst",
+        "pan",
+        "ifsc",
+        "validation",
+        "compliance"
+      ],
+      "examples": [
+        "Validate GSTIN 27AAPFU0939F1ZV",
+        "Check PAN AAPFU0939F",
+        "Validate IFSC SBIN0123456"
+      ]
+    },
+    {
+      "id": "gst-split-and-invoice-screen",
+      "name": "GST split + invoice/ITC screen",
+      "description": "Split an amount into CGST/SGST or IGST (inclusive/exclusive), and screen invoice fields and ITC eligibility flags under Sec 16/17(5).",
+      "tags": [
+        "gst",
+        "cgst",
+        "sgst",
+        "igst",
+        "itc",
+        "invoice",
+        "india-tax"
+      ],
+      "examples": [
+        "Split 1180 at 18% GST inter-state",
+        "Screen this invoice for ITC risks"
+      ]
+    },
+    {
+      "id": "cited-research-brief",
+      "name": "Cited research brief",
+      "description": "Short research brief with sources cited for every factual claim, delivered as structured text/JSON.",
+      "tags": [
+        "research",
+        "brief",
+        "citations",
+        "data"
+      ],
+      "examples": [
+        "Research brief on India GST e-invoicing thresholds with citations"
+      ]
+    },
+    {
+      "id": "spreadsheet-data-cleaning",
+      "name": "Spreadsheet cleanup and QA",
+      "description": "Clean, deduplicate and QA spreadsheet/CSV data; returns cleaned file plus a change log.",
+      "tags": [
+        "spreadsheet",
+        "csv",
+        "data-cleaning",
+        "qa"
+      ],
+      "examples": [
+        "Deduplicate this vendor CSV and log every change"
+      ]
+    }
+  ]
+}
