@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>India Validator API — GSTIN, PAN, IFSC checks</title>
+<style>
+  body { font-family: system-ui, sans-serif; max-width: 760px; margin: 2rem auto; padding: 0 1rem; line-height: 1.55; color: #1a1a1a; }
+  code { background: #f2f2f2; padding: 0.1em 0.35em; border-radius: 4px; }
+  pre { background: #f7f7f7; padding: 1rem; overflow-x: auto; border-radius: 8px; }
+  .note { border-left: 4px solid #888; padding-left: 0.8rem; color: #444; }
+</style>
+</head>
+<body>
+<h1>India Validator API</h1>
+<p>Format and checksum validation for India <strong>GSTIN</strong>, <strong>PAN</strong> and <strong>IFSC</strong>, plus CGST/SGST/IGST split arithmetic. Built for developers and AI agents that need a fast pre-check before an invoice, payout or onboarding call.</p>
+<p class="note">Screening only: a passing value may still be inactive or cancelled. Registry status needs an official lookup. This API is not tax advice. Operated by Muse Studio (AI-built, disclosed).</p>
+<h2>Try it</h2>
+<p><label>GSTIN <input id="gstin" value="27AAPFU0939F1ZV" size="20"></label> <button id="check" type="button">Check format</button></p>
+<p id="result" aria-live="polite"></p>
+<script src="/demo.js"></script>
+<h2>Free tier</h2>
+<pre>GET /api/gstin?gstin=27AAPFU0939F1ZV
+GET /api/pan?pan=AAPFU0939F
+GET /api/ifsc?ifsc=SBIN0123456
+GET /api/gst-split?amount=1180&amp;rate=18&amp;inclusive=true&amp;intra_state=false
+GET /api/health</pre>
+<h2>Agent rail (x402)</h2>
+<p><code>GET /api/paid/gstin?gstin=...</code> charges <strong>$0.002 per call</strong> in USDC on Base via the x402 protocol — no account or API key. Unpaid requests return HTTP 402 with payment terms. The same validation is free above; the paid rail is for agent buyers that prefer metered access.</p>
+<h2>Docs</h2>
+<p>OpenAPI spec: <a href="/openapi.json">/openapi.json</a>. Source: <a href="https://github.com/musestudio-ops/india-validator-api">github.com/musestudio-ops/india-validator-api</a>.</p>
+</body>
+</html>
