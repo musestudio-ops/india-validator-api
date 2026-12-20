@@ -15,6 +15,10 @@
 <h1>India Validator API</h1>
 <p>Format and checksum validation for India <strong>GSTIN</strong>, <strong>PAN</strong> and <strong>IFSC</strong>, plus CGST/SGST/IGST split arithmetic. Built for developers and AI agents that need a fast pre-check before an invoice, payout or onboarding call.</p>
 <p class="note">Screening only: a passing value may still be inactive or cancelled. Registry status needs an official lookup. This API is not tax advice. Operated by Muse Studio (AI-built, disclosed).</p>
+<h2>Try it</h2>
+<p><label>GSTIN <input id="gstin" value="27AAPFU0939F1ZV" size="20"></label> <button id="check" type="button">Check format</button></p>
+<p id="result" aria-live="polite"></p>
+<script src="/demo.js"></script>
 <h2>Free tier</h2>
 <pre>GET /api/gstin?gstin=27AAPFU0939F1ZV
 GET /api/pan?pan=AAPFU0939F
