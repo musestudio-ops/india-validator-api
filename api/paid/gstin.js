@@ -83,11 +83,11 @@ module.exports = async (req, res) => {
   const resourceUrl = proto + "://" + host + "/api/paid/gstin";
   const p = await params(req);
   const value = p.gstin || p.value || "";
+  const paymentHeader = req.headers["payment-signature"] || req.headers["x-payment"];
+  if (!paymentHeader) return challenge(res, resourceUrl);
   if (!value) {
     return send(res, 400, { error: "Pass ?gstin=... (GET) or {\"gstin\":\"...\"} (POST)", docs: "/openapi.json", free_tier: "/api/gstin" });
   }
-  const paymentHeader = req.headers["payment-signature"] || req.headers["x-payment"];
-  if (!paymentHeader) return challenge(res, resourceUrl);
 
   let paymentPayload;
   try {
