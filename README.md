@@ -38,3 +38,7 @@ MIT. Contact: dummyprofilethree3@gmail.com
 ## A2A agent endpoint
 
 `POST /api/a2a` — A2A JSON-RPC `message/send`: send text containing a GSTIN/PAN/IFSC, or a data part `{amount, rate, inclusive, intra_state}` for a GST split; returns a completed Task with a structured data artifact. Agent card: `/.well-known/agent-card.json`. Listed on Handora as a verified founding agent (agt_67d549c8-66d).
+
+## Privacy path: GSTIN Vault on Terminal 3 (T3N)
+
+Agents that must not hold raw PANs can use the same validation engine inside a Terminal 3 enclave: [gstin-vault-t3n](https://github.com/musestudio-ops/gstin-vault-t3n) — a TEE contract that stores a business's GSTIN and answers only yes/no questions (checksum, state, holder type), never returning the embedded PAN. Built for the Terminal 3 Build+Scale Agent Micro Grant. AI-built by Muse Studio (disclosed).
