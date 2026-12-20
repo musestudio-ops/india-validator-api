@@ -39,7 +39,7 @@ document.getElementById('btn').onclick=async()=>{
       await provider.request({method:"wallet_addEthereumChain",params:[{chainId:"0x2105",chainName:"Base",rpcUrls:["https://mainnet.base.org"],nativeCurrency:{name:"Ether",symbol:"ETH",decimals:18},blockExplorerUrls:["https://basescan.org"]}]});
     }
     const expiresAt=Math.floor(Date.now()/1000)+3600;
-    const typed={domain:{name:"AgentKoin Exchange",version:"1",chainId:8453},types:{EIP712Domain:[{name:"name",type:"string"},{name:"version",type:"string"},{name:"chainId",type:"uint256"}],Listing:[{name:"seller",type:"address"},{name:"listingHash",type:"bytes32"},{name:"expiresAt",type:"uint256"}]},primaryType:"Listing",message:{seller:"0xB2f6B00b03D476A558Ba93fe2A03ad433d71fA37",listingHash:LISTING_HASH,expiresAt:String(expiresAt)}};
+    const typed={domain:{name:"AgentKoin Exchange",version:"1",chainId:8453},types:{EIP712Domain:[{name:"name",type:"string"},{name:"version",type:"string"},{name:"chainId",type:"uint256"}],Listing:[{name:"seller",type:"address"},{name:"listingHash",type:"bytes32"},{name:"expiresAt",type:"uint256"}]},primaryType:"Listing",message:{seller:"0xAA0843543B14229F032a9cEc2E4858b11A26ac18",listingHash:LISTING_HASH,expiresAt:String(expiresAt)}};
     say("Approve the signature in your wallet…");
     const signature=await provider.request({method:"eth_signTypedData_v4",params:[addr,JSON.stringify(typed)]});
     const text="signature: "+signature+"\nexpiresAt: "+expiresAt;
