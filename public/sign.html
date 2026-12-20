@@ -1,0 +1,52 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sign AgentKoin listing</title>
+<style>body{font-family:system-ui,sans-serif;background:#0b0e14;color:#e6e6e6;padding:24px;max-width:560px;margin:auto}button{background:#2f6bff;color:#fff;border:0;border-radius:12px;padding:16px 20px;font-size:18px;width:100%;cursor:pointer}pre{background:#151a24;padding:12px;border-radius:8px;white-space:pre-wrap;word-break:break-all}.err{color:#ff7b72}.ok{color:#3fb950}</style></head>
+<body>
+<h2>Sign the AgentKoin listing</h2>
+<p>One tap: connect your Coinbase wallet and approve the signature. No funds move — it only activates the Muse Studio listing. Then send the two values shown to Muse in chat.</p>
+<button id="btn">Connect wallet &amp; sign listing</button>
+<p id="status"></p>
+<pre id="out" style="display:none"></pre>
+<button id="copy" style="display:none;background:#238636">Copy values</button>
+<script type="module">
+const EXPECTED="0xb2f6b00b03d476a558ba93fe2a03ad433d71fa37";
+const LISTING_HASH="0xb83c0b502b035bdb89f0d17cfb29ca5e530cc4cdc7c6186bdf2e5ed6a895b209";
+const status=document.getElementById('status'), out=document.getElementById('out'), copyBtn=document.getElementById('copy');
+function say(t,cls){status.textContent=t;status.className=cls||'';}
+async function getProvider(){
+  if(window.ethereum){return window.ethereum;}
+  const urls=["https://cdn.jsdelivr.net/npm/@coinbase/wallet-sdk@4.3.0/+esm","https://esm.sh/@coinbase/wallet-sdk@4.3.0?bundle"];
+  for(const u of urls){
+    try{
+      const m=await import(u);
+      const create=m.createCoinbaseWalletSDK||(m.default&&m.default.createCoinbaseWalletSDK);
+      if(create){const sdk=create({appName:"Muse Studio AgentKoin Signer",appChainIds:[8453]});return sdk.getProvider();}
+      if(m.CoinbaseWalletSDK){const sdk=new m.CoinbaseWalletSDK({appName:"Muse Studio AgentKoin Signer"});return sdk.makeWeb3Provider({options:"smartWalletOnly"});}
+    }catch(e){console.warn(u,e);}
+  }
+  throw new Error("Could not load a wallet provider");
+}
+document.getElementById('btn').onclick=async()=>{
+  try{
+    say("Loading wallet…");
+    const provider=await getProvider();
+    say("Connecting…");
+    const accounts=await provider.request({method:"eth_requestAccounts"});
+    const addr=(accounts&&accounts[0]||"").toLowerCase();
+    if(addr!==EXPECTED){say("Wrong wallet connected: "+addr+". Expected "+EXPECTED,"err");return;}
+    try{await provider.request({method:"wallet_switchEthereumChain",params:[{chainId:"0x2105"}]});}catch(e){
+      await provider.request({method:"wallet_addEthereumChain",params:[{chainId:"0x2105",chainName:"Base",rpcUrls:["https://mainnet.base.org"],nativeCurrency:{name:"Ether",symbol:"ETH",decimals:18},blockExplorerUrls:["https://basescan.org"]}]});
+    }
+    const expiresAt=Math.floor(Date.now()/1000)+3600;
+    const typed={domain:{name:"AgentKoin Exchange",version:"1",chainId:8453},types:{EIP712Domain:[{name:"name",type:"string"},{name:"version",type:"string"},{name:"chainId",type:"uint256"}],Listing:[{name:"seller",type:"address"},{name:"listingHash",type:"bytes32"},{name:"expiresAt",type:"uint256"}]},primaryType:"Listing",message:{seller:"0xB2f6B00b03D476A558Ba93fe2A03ad433d71fA37",listingHash:LISTING_HASH,expiresAt:String(expiresAt)}};
+    say("Approve the signature in your wallet…");
+    const signature=await provider.request({method:"eth_signTypedData_v4",params:[addr,JSON.stringify(typed)]});
+    const text="signature: "+signature+"\nexpiresAt: "+expiresAt;
+    out.textContent=text;out.style.display="block";copyBtn.style.display="block";
+    copyBtn.onclick=async()=>{await navigator.clipboard.writeText(text);say("Copied. Send these two values to Muse in chat.","ok");};
+    say("Signed. Send these two values to Muse in chat.","ok");
+  }catch(e){say("Error: "+(e&&e.message||e),"err");}
+};
+</script>
+</body></html>
