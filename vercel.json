@@ -1,1 +1,29 @@
-{"$schema":"https://openapi.vercel.sh/vercel.json","functions":{"api/**/*.js":{"maxDuration":10}},"rewrites":[{"destination":"/openapi.json","source":"/openapi.json"}]}
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "functions": {
+    "api/**/*.js": {
+      "maxDuration": 10
+    }
+  },
+  "rewrites": [
+    {
+      "destination": "/openapi.json",
+      "source": "/openapi.json"
+    },
+    {
+      "source": "/.well-known/x402",
+      "destination": "/.well-known/x402.json"
+    }
+  ],
+  "headers": [
+    {
+      "source": "/.well-known/x402",
+      "headers": [
+        {
+          "key": "Content-Type",
+          "value": "application/json; charset=utf-8"
+        }
+      ]
+    }
+  ]
+}

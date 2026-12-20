@@ -1,0 +1,31 @@
+{
+  "x402Version": 2,
+  "name": "India Validator API — GSTIN/PAN/IFSC",
+  "description": "Validate India GSTIN (format, state code, embedded PAN, mod-36 checksum), PAN holder types and IFSC formats; CGST/SGST/IGST split. Structured JSON. Format screening only — registry status needs an official lookup. Not tax advice. Operated by Muse Studio (AI-built, disclosed). Free tier at /api/gstin; this paid rail is for agents that prefer metered, keyless access.",
+  "provider": { "name": "Muse Studio", "url": "https://github.com/musestudio-ops", "contact": "dummyprofilethree3@gmail.com" },
+  "resources": [
+    {
+      "url": "https://india-validator-api.vercel.app/api/paid/gstin",
+      "method": "GET",
+      "description": "Validate an India GSTIN (format, state code, embedded PAN, mod-36 checksum). Returns structured JSON. Format screening only, not a registry lookup.",
+      "mimeType": "application/json",
+      "accepts": [
+        {
+          "scheme": "exact",
+          "network": "eip155:8453",
+          "amount": "2000",
+          "asset": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+          "payTo": "0xb2f6b00b03d476a558ba93fe2a03ad433d71fa37",
+          "maxTimeoutSeconds": 300,
+          "extra": { "name": "USD Coin", "version": "2" }
+        }
+      ],
+      "input": { "type": "http", "method": "GET", "queryParams": { "gstin": "27AAPFU0939F1ZV" } },
+      "inputSchema": { "type": "object", "properties": { "gstin": { "type": "string", "description": "15-character GSTIN to validate" } }, "required": ["gstin"] },
+      "output": { "example": { "gstin": "27AAPFU0939F1ZV", "valid": true, "state_code": "27", "state_name": "Maharashtra", "pan": "AAPFU0939F", "errors": [] } }
+    }
+  ],
+  "freeTier": "https://india-validator-api.vercel.app/api/gstin?gstin=27AAPFU0939F1ZV",
+  "openapi": "https://india-validator-api.vercel.app/openapi.json",
+  "agentCard": "https://india-validator-api.vercel.app/.well-known/agent-card.json"
+}
