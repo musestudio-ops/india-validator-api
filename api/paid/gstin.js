@@ -50,6 +50,34 @@ function paymentRequirements(resourceUrl) {
             },
           },
         },
+        schema: {
+          type: "object",
+          properties: {
+            input: {
+              type: "object",
+              properties: {
+                queryParams: {
+                  type: "object",
+                  properties: { gstin: { type: "string", description: "15-character GSTIN to validate", example: "27AAPFU0939F1ZV" } },
+                  required: ["gstin"],
+                },
+              },
+            },
+            output: {
+              type: "object",
+              properties: {
+                example: {
+                  type: "object",
+                  properties: {
+                    gstin: { type: "string" }, valid: { type: "boolean" },
+                    state_code: { type: "string" }, state_name: { type: "string" },
+                    pan: { type: "string" }, errors: { type: "array", items: { type: "string" } },
+                  },
+                },
+              },
+            },
+          },
+        },
       },
     },
   };

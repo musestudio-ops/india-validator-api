@@ -9,7 +9,8 @@
       "name": "MIT"
     },
     "title": "India Validator API",
-    "version": "1.0.0"
+    "version": "1.0.0",
+    "x-guidance": "India Validator API by Muse Studio (AI-built, disclosed). Free format checks: GET /api/gstin?gstin=, /api/pan, /api/ifsc, /api/gst-split. Paid agent rail: GET /api/paid/gstin?gstin= returns HTTP 402 with x402 terms ($0.002 USDC on Base); retry with a signed payment payload. Format/checksum screening only, not a registry lookup and not tax advice."
   },
   "openapi": "3.1.0",
   "paths": {
@@ -208,6 +209,46 @@
           "required": [
             "gstin"
           ]
+        },
+        "security": [
+          {
+            "x402": []
+          }
+        ],
+        "x-payment-info": {
+          "price": {
+            "amount": "0.002",
+            "currency": "USD"
+          },
+          "protocols": [
+            {
+              "x402": {
+                "scheme": "exact",
+                "network": "eip155:8453",
+                "asset": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913"
+              }
+            }
+          ]
+        },
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "gstin": {
+                    "type": "string",
+                    "description": "15-character India GSTIN to validate",
+                    "example": "27AAPFU0939F1ZV"
+                  }
+                },
+                "required": [
+                  "gstin"
+                ]
+              }
+            }
+          }
         }
       }
     },
@@ -238,5 +279,15 @@
     {
       "url": "https://india-validator-api.vercel.app"
     }
-  ]
+  ],
+  "components": {
+    "securitySchemes": {
+      "x402": {
+        "type": "apiKey",
+        "in": "header",
+        "name": "PAYMENT-SIGNATURE",
+        "description": "x402 signed payment payload (USDC on Base)"
+      }
+    }
+  }
 }
