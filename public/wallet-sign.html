@@ -45,6 +45,17 @@ $("connect").onclick = async () => {
   try {
     const accts = await window.ethereum.request({ method: "eth_requestAccounts" });
     account = accts[0];
+    try {
+      await window.ethereum.request({ method: "wallet_switchEthereumChain", params: [{ chainId: "0x2105" }] });
+    } catch (e) {
+      if (e.code === 4902) {
+        await window.ethereum.request({ method: "wallet_addEthereumChain", params: [{
+          chainId: "0x2105", chainName: "Base",
+          nativeCurrency: { name: "Ether", symbol: "ETH", decimals: 18 },
+          rpcUrls: ["https://mainnet.base.org"], blockExplorerUrls: ["https://basescan.org"]
+        }]});
+      } else { throw e; }
+    }
     $("addr").innerHTML = "Connected: <b>" + account + "</b>" +
       (account.toLowerCase() === "0x8ea6ad0f4ce0757fc7d3619cb2524e45b0d448e9"
         ? " <span class='ok'>(correct wallet)</span>"
