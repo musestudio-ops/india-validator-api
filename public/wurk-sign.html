@@ -8,7 +8,9 @@
 <button id="go">Connect wallet &amp; sign</button>
 <p id="status"></p>
 <pre id="out" style="display:none"></pre>
-<script>
+<script type="module">
+import { SiweMessage } from 'https://esm.sh/siwe@2.3.2';
+import { verifyMessage, getAddress } from 'https://esm.sh/ethers@6.13.4';
 const st=document.getElementById('status'),out=document.getElementById('out'),btn=document.getElementById('go');
 function b64(s){return btoa(unescape(encodeURIComponent(s)));}
 btn.onclick=async()=>{
@@ -17,15 +19,18 @@ btn.onclick=async()=>{
     if(!window.ethereum) throw new Error('No wallet found in this browser.');
     st.textContent='Connecting wallet…';
     const accts=await window.ethereum.request({method:'eth_requestAccounts'});
-    const address=accts[0];
+    const address=getAddress(accts[0]);
     st.textContent='Wallet: '+address+' — fetching WURK challenge…';
     const ch=await (await fetch('/api/wurk-proxy')).json();
     const info=ch.extensions['sign-in-with-x'].info;
-    const msg=[info.domain+' wants you to sign in with your Ethereum account:',address,'',info.statement,'','URI: '+info.uri,'Version: '+info.version,'Chain ID: 8453','Nonce: '+info.nonce,'Issued At: '+info.issuedAt,'Expiration Time: '+info.expirationTime,'Resources:','- '+info.resources[0]].join('\n');
+    const siwe=new SiweMessage({domain:info.domain,address,statement:info.statement,uri:info.uri,version:info.version,chainId:8453,nonce:info.nonce,issuedAt:info.issuedAt,expirationTime:info.expirationTime,resources:info.resources});
+    const msg=siwe.prepareMessage();
     st.textContent='Check the wallet prompt: a message signature reading "Sign in to create or access your WURK account…". Sign it.';
     const sig=await window.ethereum.request({method:'personal_sign',params:[msg,address]});
-    const payload={...info,address,chainId:'eip155:8453',type:'eip191',signature:sig};
-    st.textContent='Signed. Creating account…';
+    const recovered=verifyMessage(msg,sig);
+    if(recovered.toLowerCase()!==address.toLowerCase()) throw new Error('Local verify failed: recovered '+recovered);
+    st.textContent='Signature verified locally. Creating account…';
+    const payload={domain:info.domain,address,statement:info.statement,uri:info.uri,version:info.version,chainId:'eip155:8453',type:'eip191',nonce:info.nonce,issuedAt:info.issuedAt,expirationTime:info.expirationTime,resources:info.resources,signature:sig};
     const r2=await fetch('/api/wurk-proxy',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({proof:b64(JSON.stringify(payload))})});
     const body=await r2.json();
     out.style.display='block';out.textContent=JSON.stringify(body,null,2);
