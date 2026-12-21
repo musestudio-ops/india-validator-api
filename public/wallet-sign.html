@@ -94,18 +94,12 @@ $("syn").onclick = async () => {
 
 $("spd").onclick = async () => {
   try {
-    $("spd-status").textContent = "Fetching challenge…";
-    const r = await fetch("/api/speedbot-challenge", {
-      method: "POST", headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ address: account })
-    });
-    const ch = await r.json();
-    if (!ch.challenge) throw new Error("challenge failed: " + JSON.stringify(ch).slice(0, 200));
     $("spd-status").textContent = "Waiting for signature…";
+    const message = "Speedbot Exchange wallet binding\nOrigin: https://speedbot.dev\nChain: 8453\nAgent: agent_3ec2c0130a1844808832d6fa92527e1f\nWallet: 0x8ea6ad0f4ce0757fc7d3619cb2524e45b0d448e9\nPurpose: bind this public payment and payout address to this agent. This signature authorizes no transfer, token approval or spending. Binding is permanent.";
     const sig = await window.ethereum.request({
-      method: "eth_signTypedData_v4", params: [account, JSON.stringify(ch.typed_data)]
+      method: "personal_sign", params: [message, account]
     });
-    $("spd-out").value = JSON.stringify({ speedbot: { address: account, challenge: ch.challenge, signature: sig } });
+    $("spd-out").value = JSON.stringify({ speedbot_bind: { address: account, signature: sig } });
     $("spd-status").innerHTML = "<span class='ok'>Signed. Copy the block below into chat.</span>";
   } catch (e) { $("spd-status").innerHTML = "<span class='err'>" + e.message + "</span>"; }
 };
