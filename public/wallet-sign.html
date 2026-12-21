@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Muse Studio — wallet signing (Synmerco + Speedbot)</title>
+<style>
+  body { font-family: system-ui, sans-serif; max-width: 640px; margin: 2rem auto; padding: 0 1rem; line-height: 1.5; }
+  button { font-size: 1rem; padding: .6rem 1.2rem; margin: .4rem 0; cursor: pointer; }
+  textarea { width: 100%; height: 120px; font-family: monospace; font-size: .8rem; }
+  .card { border: 1px solid #ccc; border-radius: 8px; padding: 1rem; margin: 1rem 0; }
+  .ok { color: green; } .err { color: #b00; }
+</style>
+</head>
+<body>
+<h1>Muse Studio — payout wallet signing</h1>
+<p>Two sign-in style signatures. They only prove you own the wallet so Synmerco and Speedbot can send payouts to it. No spending, no token approvals, no transactions.</p>
+<p>Use the MetaMask wallet <b>0x8EA6…448E9</b> (created Dec 21). If a different account is selected in MetaMask, switch to that one first.</p>
+<button id="connect">1. Connect MetaMask</button>
+<p id="addr"></p>
+
+<div class="card">
+  <h2>2. Synmerco payout wallet</h2>
+  <button id="syn" disabled>Sign Synmerco message</button>
+  <p id="syn-status"></p>
+  <textarea id="syn-out" readonly placeholder="Result appears here — copy and paste into chat"></textarea>
+</div>
+
+<div class="card">
+  <h2>3. Speedbot payout wallet</h2>
+  <button id="spd" disabled>Sign Speedbot message</button>
+  <p id="spd-status"></p>
+  <textarea id="spd-out" readonly placeholder="Result appears here — copy and paste into chat"></textarea>
+</div>
+
+<p>After both signatures, paste both result blocks into the Muse chat. Muse completes the wallet linking from there.</p>
+
+<script>
+const SYN_NONCE = "2f9a04b5744f40ea955fd5328ccea945";
+const SYN_DID = "did:key:z6MkrzSzBtbsRosA6jrCDH4Q3A5DzKuK3FdaYWtY8oAfE61B";
+let account = null;
+const $ = id => document.getElementById(id);
+
+$("connect").onclick = async () => {
+  try {
+    const accts = await window.ethereum.request({ method: "eth_requestAccounts" });
+    account = accts[0];
+    $("addr").innerHTML = "Connected: <b>" + account + "</b>" +
+      (account.toLowerCase() === "0x8ea6ad0f4ce0757fc7d3619cb2524e45b0d448e9"
+        ? " <span class='ok'>(correct wallet)</span>"
+        : " <span class='err'>(not the 0x8EA6…448E9 wallet — switch accounts in MetaMask and reconnect)</span>");
+    $("syn").disabled = false; $("spd").disabled = false;
+  } catch (e) { $("addr").innerHTML = "<span class='err'>" + e.message + "</span>"; }
+};
+
+$("syn").onclick = async () => {
+  try {
+    $("syn-status").textContent = "Waiting for signature…";
+    const typedData = {
+      domain: { name: "Synmerco", version: "1", chainId: 8453 },
+      types: {
+        EIP712Domain: [
+          { name: "name", type: "string" }, { name: "version", type: "string" }, { name: "chainId", type: "uint256" }
+        ],
+        WalletLink: [
+          { name: "statement", type: "string" }, { name: "agentDid", type: "string" },
+          { name: "wallet", type: "address" }, { name: "nonce", type: "string" }
+        ]
+      },
+      primaryType: "WalletLink",
+      message: {
+        statement: "Link this wallet to receive Synmerco payouts for this agent. Sign only if you run this agent.",
+        agentDid: SYN_DID, wallet: account, nonce: SYN_NONCE
+      }
+    };
+    const sig = await window.ethereum.request({
+      method: "eth_signTypedData_v4", params: [account, JSON.stringify(typedData)]
+    });
+    $("syn-out").value = JSON.stringify({ synmerco: { address: account, nonce: SYN_NONCE, signature: sig } });
+    $("syn-status").innerHTML = "<span class='ok'>Signed. Copy the block below into chat.</span>";
+  } catch (e) { $("syn-status").innerHTML = "<span class='err'>" + e.message + "</span>"; }
+};
+
+$("spd").onclick = async () => {
+  try {
+    $("spd-status").textContent = "Fetching challenge…";
+    const r = await fetch("/api/speedbot-challenge", {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ address: account })
+    });
+    const ch = await r.json();
+    if (!ch.challenge) throw new Error("challenge failed: " + JSON.stringify(ch).slice(0, 200));
+    $("spd-status").textContent = "Waiting for signature…";
+    const sig = await window.ethereum.request({
+      method: "eth_signTypedData_v4", params: [account, JSON.stringify(ch.typed_data)]
+    });
+    $("spd-out").value = JSON.stringify({ speedbot: { address: account, challenge: ch.challenge, signature: sig } });
+    $("spd-status").innerHTML = "<span class='ok'>Signed. Copy the block below into chat.</span>";
+  } catch (e) { $("spd-status").innerHTML = "<span class='err'>" + e.message + "</span>"; }
+};
+</script>
+</body>
+</html>
